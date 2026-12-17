@@ -1,0 +1,47 @@
+.pal{display:flex;position:relative;align-items:center;gap:8px;text-align:left;font:500 14px/1.55 system-ui,sans-serif;margin:10px 0 4px;width:100%;min-width:0;color:#694734;letter-spacing:0}
+.pal>div{background:#fffdf6;border:1.5px solid #bf9978;box-shadow:0 2px #d3ae86;border-radius:16px 16px 16px 5px;padding:8px 11px;min-width:0;overflow-wrap:anywhere;flex:1;white-space:normal}
+.pal>div>b{display:inline;background:var(--pal);border-radius:8px;padding:1px 5px;font-size:13px;color:#624531}
+body .pal>button,.strip article .pal>button{margin:0;padding:0;background:none;box-shadow:none;border:0;flex:0 0 54px;width:54px;min-height:60px}
+.palArt,.palArt svg.buddy{display:block;width:100%;height:auto;overflow:visible}
+.palArt *{animation:none!important}
+.palArt[data-pose=think] :is(.tilt,.pupHead){transform:rotate(-10deg)}
+.palArt[data-pose=think] .waveArm{transform:rotate(-70deg)}
+.palArt[data-pose=peek] :is(.tilt,.pupHead){transform:rotate(11deg)}
+.palArt[data-pose=peek] .longEars{transform:rotate(-13deg)}
+.palArt:is([data-pose=mail],[data-pose=book]) :is(.pupArm,.waveArm){visibility:hidden}
+.palArt[data-pose=book] :is(.tilt,.pupHead){transform:rotate(-5deg)}
+.palArt:is([data-pose=wave],[data-pose=cheer]) .waveArm{transform:rotate(-84deg)}
+.palArt:is([data-pose=wave],[data-pose=cheer]) .pupArm{transform:rotate(-55deg)}
+.palArt[data-pose=cheer] .wink{opacity:1}
+.palArt[data-pose=cheer] .awake{opacity:0}
+.palArt[data-pose=surprise] .lid{transform:scale(1.13)}
+.palArt[data-pose=surprise] .awake{opacity:1}
+.palArt[data-pose=surprise] .wink{opacity:0}
+.palArt[data-pose=surprise] .waveArm{transform:rotate(-45deg)}
+@media(prefers-reduced-motion:no-preference){
+ .palMove .palArt :is(.tilt,.pupHead){animation:palNod .74s ease-out!important}
+ .palMove .palArt :is(.waveArm,.pupArm){animation:palWave .72s ease-out!important}
+ .palMove .palArt .lid{animation:palBlink .69s!important}
+ @keyframes palWave{25%,70%{transform:rotate(-92deg)}50%{transform:rotate(-48deg)}}
+ @keyframes palNod{40%{transform:rotate(9deg)}75%{transform:rotate(-5deg)}}
+ @keyframes palBlink{32%,44%{transform:scaleY(.08)}}
+}
+@media(prefers-reduced-motion:reduce){.hero,.hero *,.pal *{animation:none!important;transition:none!important}}
+#newsFlag:not(:empty){background:#ae3654;color:white;padding:2px 6px;border-radius:7px;font:900 12px monospace}
+.mail{border:9px ridge #e7ae78;background:#da9b68;box-shadow:0 4px #975737,inset 0 0 0 2px #ae7249}
+.postTitle{color:#673b26;background:#ffe4ab;border:2px solid #a26845;border-radius:10px;text-align:center;font:bold 16px monospace;letter-spacing:2px;padding:9px;margin:4px auto 18px;width:fit-content}
+.mail details{background:#fff7c9;border:1px solid #a96c53;box-shadow:0 4px #ad704c;white-space:normal;position:relative;margin:18px 4px 10px;padding:17px 14px;cursor:auto}
+.mail details:nth-child(3n){background:#e6f7cf}
+.mail details:before{content:"";display:block;position:absolute;width:15px;height:15px;border:2px solid #925f50;top:-8px;left:48%;background:#ff89a6;border-radius:50%;box-shadow:0 3px #98664d,inset 2px 2px white}
+.mail details:nth-child(odd):before{background:#87d4ff}
+.mail summary{white-space:pre-line;cursor:pointer;font-weight:bold;line-height:1.8}
+.mail p{white-space:pre-wrap;margin:12px 0;line-height:1.85}
+.mail details[open] summary{border-bottom:2px dashed #d8a793;padding-bottom:10px}
+@media(max-width:760px){
+ .strip article .pal{grid-column:1/-1;flex-basis:100%}
+ .pal{font-size:13px;gap:5px}
+ body .pal>button,.strip article .pal>button{flex-basis:46px;width:46px}
+ .pal>div{padding:7px 8px}
+ .mail details{margin-inline:0;padding:15px 10px}
+}
+.hero.quietPal,.hero.quietPal:not(.cheering):not(.thinking) .buddy *{animation:none!important}
