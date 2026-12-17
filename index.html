@@ -129,4 +129,9 @@ dialog.ink{width:min(425px,95vw);padding:15px 18px;max-height:94dvh;line-height:
 small.pron{display:block;color:#875440;font-size:15px;line-height:1.65;overflow-wrap:anywhere}.pron span{color:#933858;font-size:17px}.answers small.pron{font-size:12px}.answers small.pron span{display:inline;font-size:13px}.flash.noPeek>strong,.flash.noPeek>.pron,.flash.noPeek>#penStart{display:none}.flash.noPeek .answers,.flash.noPeek>#buddyHelp~div,.flash.noPeek>#buddyHelp~small{display:none}#buddyHelp b,#buddyHelp small{display:block}#buddyHelp button{margin:6px;padding:7px 10px}.exampleLine .sentence,.say .sentence{background:#ffeff2;border:1px dashed #c48581;box-shadow:none;font-size:22px;white-space:normal;line-height:1.55;max-width:100%;padding:7px 12px}.exampleLine>small{display:block;font-size:13px}.say .sentence{font-size:18px;padding:3px 6px;align-self:center}.splitResult{margin:10px 0;background:#fff;padding:9px;border-radius:12px;font-size:14px;line-height:1.7;overflow-wrap:anywhere}.splitResult button,.say .splitResult button{padding:5px 9px;font-size:16px;margin:4px}.splitResult button[aria-pressed=true]{background:#c8efa6}.splitResult b{color:#a54768}.splitResult>div{margin-top:10px}.say .splitResult{padding:0}.say .splitResult .pron{font-size:12px}.say .splitResult .pron span{font-size:14px}
 </style>
 <header><div class=logo id=logo></div><div class=tools><button id=sound aria-label="切换音效"></button><button id=settings aria-label="设置"></button></div></header><main><p>请将 app.js 与 index.html 放在同一文件夹中，用支持 JavaScript 的浏览器打开网页。</p></main><dialog id=pop></dialog>
-<script src="./app.js"></script></html>
+<link rel="stylesheet" href="./town.css?v=2"><div id=voiceAlert role=status></div>
+<dialog id=entry></dialog>
+<script src="./storage.js?v=2"></script><script src="./app.js?v=2"></script>
+<script src="./lessons.js?v=2"></script><script src="./town.js?v=2"></script>
+<script src="./practice.js?v=2"></script><script src="./board.js?v=2"></script>
+<script>render();loadNews()</script></html>

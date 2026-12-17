@@ -1,0 +1,29 @@
+.vnav{display:flex;flex-wrap:wrap;gap:8px;margin:12px auto}
+.vnav button{flex:1 1 135px;background:#ffdaea}
+.vnav button:nth-child(2){background:#dcf6c2}.vnav button:last-child{background:#fff0ad}
+#newsFlag{color:#ab284e}
+.journal,#entry,.explain{font-size:16px;line-height:1.65;text-align:left;overflow-wrap:anywhere;font-weight:500}
+.journal button,.vnav button,#entry button,.journal input,select,summary{min-height:44px;max-width:100%;white-space:normal}
+.journal input,.journal select,#entry textarea,.coursePick{background:#fffdf7;color:inherit;border:var(--line);border-radius:14px;padding:9px;font:inherit;font-size:16px;max-width:100%;margin:4px;box-sizing:border-box}
+.journal input,#entry textarea{width:96%;scroll-margin:130px}
+#entry textarea{min-height:90px}
+#entry{width:min(490px,93vw);max-height:85vh;max-height:85dvh;overflow:auto;overscroll-behavior:contain;padding:18px}
+.wordStrip,.explain,details{border:2px dashed #d8b895;border-radius:16px;background:#fffdf5;margin:12px 0;padding:12px}
+.wordStrip small,.journal small,.explain small{display:block;color:#865946;font-size:14px}
+.explain .wordStrip{border:0;border-top:2px dotted #eacda7;border-radius:0;padding:8px 0}
+button.tok{font:inherit;display:inline-block;border:0;border-bottom:2px dotted #be7583;background:#fff0ef;padding:2px 3px;margin:1px 0;min-height:36px;box-shadow:none;border-radius:6px}
+details{background:#eaf5ff;cursor:pointer}
+.journal canvas{display:block;background:white;touch-action:none;width:100%;border:var(--line);border-radius:15px;box-sizing:border-box}
+.mail{border:7px solid #cc9166;background:#efc292;border-radius:18px;padding:10px;box-shadow:0 4px #995e45}
+.mail details{background:#fff7bd;margin:10px 0;white-space:pre-wrap}
+.mail details:nth-child(even){background:#ffeaef}
+.postman{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.postman>div:first-child{width:25%;flex-shrink:0}.postman svg{width:100%;height:auto}
+.postman>div:last-child{padding:12px;background:#f2e8ff;border:var(--line);border-radius:22px}
+#voiceAlert:not(:empty){position:fixed;bottom:5px;left:5%;width:90%;z-index:99;background:#fff3cd;padding:7px;pointer-events:none}
+#pop:not(.ink){max-height:85vh;max-height:85dvh;overflow:auto;overflow-wrap:anywhere;overscroll-behavior:contain}
+#pop input[type=file]{max-width:100%;font-size:16px}
+#pop button,.bar button,.wordStrip button,.flash [data-star]{min-height:44px}
+.journal form{scroll-padding-bottom:140px}
+#entry .hint,#warn{color:#99472d}
+@media(max-width:480px){.vnav button{min-height:50px;flex-basis:100%}.journal .mail{padding:6px;border-width:5px}.mail details{padding:9px}.wordStrip{padding:10px}.coursePick{width:96%}.journal form:focus-within{padding-bottom:28vh}}
