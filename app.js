@@ -252,7 +252,7 @@ $('#sound').onclick=()=>{data.mute=!data.mute;save();icons()}
 $('#settings').onclick=()=>{pop.innerHTML='<h2>小镇设置</h2><button onclick="mode=-1;render();pop.close()">更换学习伙伴</button><button onclick="backups()">导出 / 导入存档</button><p>学习进度保存在当前浏览器中</p>第一册使用上传的词汇索引<br>例句、语法与漫画为自编补充练习<br><br><button onclick="pop.close()">关闭</button>';pop.showModal()}
 for(let [x,y,v] of [[6,32,star],[9,74,heart],[91,27,heart],[94,67,star]])document.body.insertAdjacentHTML('beforeend','<div class=decor style="left:'+x+'%;top:'+y+'%;transform:scale(1.4) rotate(-12deg)">'+v+'</div>')
 const titles=['学习小镇','元音辅音','延世单词','自编例句','自编语法']
-function go(m){$('#voiceAlert').textContent='';b=data.book;retry=false;quiz=false;choices=[];answer=-1;mode=m;n=m==2?data.pos[b]:0;msg=m===8?(backlog().length?prompts[p][0]:friends[p].good):'';reveal=false;render();readNew()}
+function go(m){$('#voiceAlert').textContent='';b=data.book;retry=false;quiz=false;choices=[];answer=-1;mode=m;n=m==2?data.pos[b]:0;msg=m===8?(backlog().length?prompts[p][0]:friends[p].good):'';reveal=false;render()}
 function num(n){return '<span class=num aria-label="'+n+'">'+String(n).split('').map(d=>pixel(['111/101/101/101/111','010/110/010/010/111','111/001/111/100/111','111/001/111/001/111','101/101/111/001/001','111/100/111/001/111','111/100/111/101/111','111/001/010/010/010','111/101/111/101/111','111/101/111/001/111'][d],9)).join('')+'</span>'}
 function render(){
  cancelWordTap()
@@ -281,7 +281,7 @@ function source(){
  pop.showModal()
 }
 let quiz=false,choices=[],answer=-1,turn=0,idle
-function jump(i){n=data.pos[b]=+i;save();reveal=false;msg='';choices=[];answer=-1;render();readNew()}
+function jump(i){n=data.pos[b]=+i;save();reveal=false;msg='';choices=[];answer=-1;render()}
 const friends=[
  {title:'胆小却坚毅的队长',pack:'游泳圈',likes:'安静散步、草莓',avoid:'喧闹和拥挤',intro:'我有点紧张……手给我，我带路。',home:'草莓分好了，一个人也没落下。',idle:['我们走安静的那条小路吧。','游泳圈给你，我来划！','딸기，草莓。最大的一颗给你。'],good:'我就知道你行！小声庆祝一下。',miss:'刚才我也犹豫了。一起慢慢读吧。',ink:'第一笔最需要勇气。你写完啦！',skill:'听音辨词',speed:9800,pose:['translateY(3px)','translateX(-4px) rotate(-3deg)','translateY(-4px)']},
  {title:'自由自在的潮流引领者',pack:'智能手机',likes:'热门打卡地、夸奖',avoid:'说教和束缚',intro:'嘘！我在题目里藏了条线索。',home:'新打卡点！猜猜藏在哪个词里？',idle:['别看答案，先找找收音！','夸我一句？我就再找条线索。','찰칵！这个角度拍照最酷。'],good:'哎呀，居然被你看穿了！',miss:'嘿，干扰项挺会装。找找不同？',ink:'侦探时间！检查一下最后一笔。',skill:'易混辨义',speed:7100,pose:['translateX(8px) rotate(6deg)','translateX(8px) rotate(6deg)','translateX(-5px) rotate(-3deg)']},
@@ -369,9 +369,8 @@ function sidekick(){
  }
  if(p===0){
  hide()
- const btn=add('button','▷ 队长再读一遍',()=>speak(term,btn,.72))
- speak(term,btn,.72)
- selectWord('听一听，我刚才悄悄念的是哪个词？')
+ const btn=add('button','▷ 听队长读',()=>speak(term,btn,.72))
+ selectWord('点一下听我念，猜猜是哪个词？')
  }else if(p===1){
  const last=letters.at(-1),k=(last?.charCodeAt(0)-44032)%28
  add('b','线索一　'+pos+' · '+letters.length+' 个韩语音节')
@@ -453,18 +452,15 @@ function coach(i){
  play(i===2?3:1)
 }
 function drill(k){
- b=0;retry=true;mode=2;quiz=true;choices=[];answer=-1;reveal=false;n=k;msg=prompts[p][1];render();readNew()
+ b=0;retry=true;mode=2;quiz=true;choices=[];answer=-1;reveal=false;n=k;msg=prompts[p][1];render()
 }
 function notebook(){
  const ids=backlog()
  return `<div class=row><button onclick="go(0)">◀ 回小镇</button><b>待复习 · ${ids.length} 词</b>${ids.length?'<button onclick="drill(backlog()[0])">开始重练 ▶</button>':''}</div>
  <div id=voiceHint role=status></div>${ids.length?ids.map(k=>`<div class="row missed"><div><b lang=ko>${words[0][k][0]}</b>${reading(words[0][k][0])}</div><small>第 ${1+Math.floor(words[0][k][6]/4)} 课 · 错 ${data.misses[k].count} 次</small><button onclick="speak(words[0][${k}][0],this)">▷ 听</button><button onclick="drill(${k})">重练</button></div>`).join(''):'<p>没有待复习的词啦！闯关答错的词会自动收在这里。</p><button class=primary onclick="go(2);quiz=true;jump(n)">去闯关 ▶</button>'}`
 }
-function readNew(){
- if(data.autoRead&&mode===2)speak(words[b][n][0],$('#readWord'))
-}
 function readControls(){
- return `<div class=readbar><button id=readWord onclick="speak(words[b][n][0],this,1)">▷ 整词</button><button onclick="speak(words[b][n][0],this,.65)">慢速</button><label><input type=checkbox ${data.autoRead?'checked':''} onchange="data.autoRead=this.checked;save();if(this.checked)readNew();else stopListening()">自动读</label></div><div id=voiceHint role=status></div>`
+ return `<div class=readbar><button id=readWord onclick="speak(words[b][n][0],this,1)">▷ 整词</button><button onclick="speak(words[b][n][0],this,.65)">慢速</button></div><div id=voiceHint role=status></div>`
 }
 function retryFooter(){
  const next=backlog().find(k=>k!==n)
@@ -845,7 +841,7 @@ if(mode===2)return cards()
 let list=mode==1?letters:mode==2?words[b]:lessons[b],v=list[n],known=data.done[b].includes(n)
 return `<div class=row><button onclick="go(0)">◀ 回小镇</button>${mode==1?'<button onclick="n=n<21?21:0;render()">切换到'+(n<21?'辅音':'元音')+'</button>':'第 '+(b+1)+' 册 · '+titles[mode]}<span>${num(n+1)} / ${num(list.length)}</span></div>${mode>=3?courseMenu():""}<div class=flash>${mode==1?letterPanel():mode==4?'<strong>'+v[0]+'</strong>'+v[1]+exampleLine(v[2])+v[3]:exampleLine(v[2])+(reveal?v[mode==2?1:3]:'<button onclick="reveal=true;render()">查看释义</button>')}${mode>=3?studyMore():""}${mode==2&&known?'　✓ 已掌握':''}</div><div class=row><button onclick="step(-1,${list.length})">上一张</button>${mode==2?'<button style="background:#cef19d" onclick="mark()">'+(known?'移回待学':'记住了 ✓')+'</button>':''}<button onclick="step(1,${list.length})">下一张</button></div>`}
 function step(d,len){n=(n+d+len)%len;if(mode==2){data.pos[b]=n;save()}msg='';reveal=false;render()}
-function mark(){rememberSeen();choices=[];answer=-1;let a=data.done[b],idx=a.indexOf(n);if(idx>=0){a.splice(idx,1);msg='多练一次，记得更牢！'}else{a.push(n);msg=friends[p].good;if(a.length==words[b].length)msg='本册单词全部掌握啦！';else{do{n=(n+1)%words[b].length}while(a.includes(n));data.pos[b]=n}}save();reveal=false;render();play(0);readNew()}
+function mark(){rememberSeen();choices=[];answer=-1;let a=data.done[b],idx=a.indexOf(n);if(idx>=0){a.splice(idx,1);msg='多练一次，记得更牢！'}else{a.push(n);msg=friends[p].good;if(a.length==words[b].length)msg='本册单词全部掌握啦！';else{do{n=(n+1)%words[b].length}while(a.includes(n));data.pos[b]=n}}save();reveal=false;render();play(0)}
 const phases=['初级基础','日常会话技能','句子构成','语法理解','实际生活交流']
 const goals=[
  '能主动问好、自我介绍，再指着身边三件物品用韩语提问。',
@@ -872,7 +868,7 @@ let day=progressStory.day<course.length?progressStory.day:0,cn=true,listener,sho
 function lessonButton(){
 return `<div class=hubs><button class=storyLink onclick="go(6)"><span>${pet(0)}${pet(5)}</span><b>漫画剧场<small>自由选集 · 已读 ${progressStory.done.length}/${course.length}</small></b><i>▶</i></button><button class=storyLink onclick="go(7)"><span>${pet(3)}</span><b>截图拆句<small>识别字幕 · 学词和语法</small></b><i>▶</i></button></div>`
 }
-function stopListening(){if(letterPlayer){letterPlayer.onerror=null;letterPlayer.pause()}document.querySelectorAll(".speaking").forEach(x=>x.classList.remove("speaking"));if(listener){let rec=listener;listener=null;rec.abort()}if(spoken)window.speechSynthesis?.cancel()}
+function stopListening(){if(letterPlayer){letterPlayer.onerror=null;letterPlayer.pause()}document.querySelectorAll(".speaking").forEach(x=>x.classList.remove("speaking"));if(listener){let rec=listener;listener=null;rec.abort()}clearVoiceNotice();if(spoken){spoken=null;window.speechSynthesis?.cancel()}}
 function openDay(i){
  stopListening();mode=5;day=progressStory.day=+i;save();render();window.scrollTo(0,0)
 }
@@ -918,19 +914,76 @@ function finishDay(){
 if(!progressStory.done.includes(day))progressStory.done.push(day)
 save();go(6)
 }
+let voicePoll,voiceNotice
+function clearVoiceNotice(){
+ if(voiceNotice)voiceNotice.textContent=''
+ voiceNotice=null
+}
+function koreanVoices(){
+ try{return window.speechSynthesis?.getVoices().filter(v=>/^ko(?:[-_]|$)/i.test(v.lang))||[]}
+ catch{return []}
+}
+// Loading never retains text or schedules playback.
+function prepareVoices(){
+ clearTimeout(voicePoll)
+ let tries=0
+ function poll(){
+  if(koreanVoices().length){
+   if(voiceNotice)voiceNotice.textContent='韩语语音已准备好，点一下就能听啦。'
+  }else if(++tries<21)voicePoll=setTimeout(poll,250)
+  else if(voiceNotice)voiceNotice.textContent='暂时没找到韩语语音，请再点一次。若一直没有声音，请检查系统韩语语音包。'
+ }
+ poll()
+}
+window.speechSynthesis?.addEventListener?.('voiceschanged',prepareVoices)
+window.addEventListener('pageshow',prepareVoices)
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){clearTimeout(voicePoll);cancelWordTap();if(spoken)stopListening()}
+ else prepareVoices()
+})
+prepareVoices()
 function speak(line,btn,rate=.87){
- let hint=document.querySelector('dialog[open] .hint')||$('#voiceHint')||$('#voiceAlert'),fail=()=>hint.textContent='此设备未能播放韩语，请在系统语音设置中添加韩语语音，或参考发音提示。'
- stopListening();hint.textContent=''
- if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)return fail()
- let voices=speechSynthesis.getVoices().filter(v=>/^ko/i.test(v.lang))
- let voice=voices.find(v=>/neural|enhanced|premium|natural/i.test(v.name))||voices[0]
- if(!voice)return fail()
- let u=spoken=new SpeechSynthesisUtterance(line);if(voice)u.voice=voice
- u.onstart=()=>{if(spoken===u)btn.classList.add('speaking')}
- u.onend=()=>btn.classList.remove('speaking')
- u.lang='ko-KR';u.rate=rate;u.onerror=e=>{btn.classList.remove("speaking");if(!['interrupted','canceled'].includes(e.error))fail()}
- speechSynthesis.speak(u)
- if(!matchMedia('(prefers-reduced-motion:reduce)').matches)btn.closest('article')?.querySelector('.activePet').animate([{transform:'translateY(0)'},{transform:'translateY(-9px)'},{transform:'translateY(0)'}],{duration:500,iterations:2})
+ stopListening()
+ const hint=document.querySelector('dialog[open] .hint')||$('#voiceHint')||$('#voiceAlert')
+ hint.textContent=''
+ const engine=window.speechSynthesis
+ if(!engine||!window.SpeechSynthesisUtterance){
+  hint.textContent='当前浏览器不支持语音朗读，请换用系统浏览器试试。'
+  return
+ }
+ const voices=koreanVoices()
+ if(!voices.length){
+  voiceNotice=hint
+  hint.textContent='正在准备韩语语音，准备好后请再点一下。'
+  prepareVoices()
+  return
+ }
+ const u=spoken=new SpeechSynthesisUtterance(line)
+ u.voice=voices.find(v=>v.localService)||voices[0]
+ u.lang='ko-KR'
+ u.rate=rate
+ u.onstart=()=>{
+  if(spoken!==u)return
+  hint.textContent=''
+  btn.classList.add('speaking')
+   if(!matchMedia('(prefers-reduced-motion:reduce)').matches)btn.closest('article')?.querySelector('.activePet')?.animate?.([{transform:'translateY(0)'},{transform:'translateY(-9px)'},{transform:'translateY(0)'}],{duration:500,iterations:2})
+ }
+ u.onend=()=>{
+  if(spoken!==u)return
+  spoken=null
+  btn.classList.remove('speaking')
+ }
+ u.onerror=e=>{
+  if(spoken!==u)return
+  u.onend()
+  if(['interrupted','canceled'].includes(e.error))return
+  hint.textContent='这次没能播放，请点一下朗读按钮再试。'
+  prepareVoices()
+ }
+ try{
+  if(engine.paused)engine.resume()
+  engine.speak(u)
+ }catch(e){u.onerror(e)}
 }
 function dictate(){
  let note=$('#feedback'),ASR=window.SpeechRecognition||window.webkitSpeechRecognition
