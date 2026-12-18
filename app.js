@@ -255,6 +255,7 @@ const titles=['学习小镇','元音辅音','延世单词','自编例句','自�
 function go(m){$('#voiceAlert').textContent='';b=data.book;retry=false;quiz=false;choices=[];answer=-1;mode=m;n=m==2?data.pos[b]:0;msg=m===8?(backlog().length?prompts[p][0]:friends[p].good):'';reveal=false;render();readNew()}
 function num(n){return '<span class=num aria-label="'+n+'">'+String(n).split('').map(d=>pixel(['111/101/101/101/111','010/110/010/010/111','111/001/111/100/111','111/001/111/001/111','101/101/111/001/001','111/100/111/001/111','111/100/111/101/111','111/001/010/010/010','111/101/111/101/111','111/101/111/001/111'][d],9)).join('')+'</span>'}
 function render(){
+ cancelWordTap()
 clearInterval(idle)
 if(mode>=9){stopListening();return vPage()}
 stopListening();if(mode===5)return lesson();if(mode===6||mode===7){
@@ -268,7 +269,7 @@ idle=setInterval(()=>{
 },friends[p].speed)
 let pick=mode==-1,done=data.done[b],count=done.length,total=words[b].length
 let content=mode===8?notebook():pick?`<h1>${star}选择你的学习小伙伴${star}</h1><div class=grid>${names.map((name,i)=>`<button class="pet ${i==p?'active':''}" style="--c:${colors[i]}" onclick="p=${i};render()">${pet(i)}${name}</button>`).join('')}</div>${identity()}<button class=primary onclick="data.pet=p;save();go(0)">${heart}${data.pet==null?'一起开始学习':'确认选择'}　▶</button>`:mode===0?`<div class=row>${volumeSelect()}<span>${star} 已掌握 ${num(count)} / ${num(total)} 词</span><button onclick="go(-1)">更换伙伴</button></div><progress value="${count}" max="${total}"></progress><div class=credit>${b?'旧版自编补充练习':'第一册 · 10 课 / 40 单元 <button onclick="source()">词汇索引与原书 ↗</button>'}</div>${townMenu()}<button class=bookLink onclick="go(8)">✎ 错题本 · ${backlog().length} 词待复习　▶</button>${lessonButton()}<div class="grid modules">${titles.slice(1).map((v,i)=>`<button style="background:${colors[[5,0,2,3][i]]}" onclick="go(${i+1})">${[pad,heart,star,pixel('0111110/1522251/1522251/1522251/1522251/0111110')][i]}${v}</button>`).join('')}</div><button class=primary onclick="go(2)">${count==total?'复习单词':count?'继续学习':'开始学单词'} ▶</button>`:study()
-$('main').innerHTML=`<div class=bar><span>${pixel('00011000/00144100/11444411/14411441/14144141/11444411/00111100',24)} ${pick?'PARTNER SELECT':mode===8?'错题本':titles[mode]}</span><span>${heart.repeat(3)}</span></div><div class=scene>${landscape()}<div class=hero role="button" aria-label="和伙伴互动" tabindex="0" onkeydown="if(event.key==='Enter')talk()" onclick="talk();beep()">${pet(p)}</div><div class=bubble><b>${stamp(p,19)}${pick?'안녕! 我是 '+names[p]+' ♡':names[p]+' ♡'}</b><br><span id=line>${pick?friends[p].intro:msg||(mode===2?'点「'+friends[p].skill+'」，我来陪你。':friends[p].home)}</span></div></div><div class=panel>${content}</div>`}
+$('main').innerHTML=mode===2?content:`<div class=bar><span>${pixel('00011000/00144100/11444411/14411441/14144141/11444411/00111100',24)} ${pick?'PARTNER SELECT':mode===8?'错题本':titles[mode]}</span><span>${heart.repeat(3)}</span></div><div class=scene>${landscape()}<div class=hero role="button" aria-label="和伙伴互动" tabindex="0" onkeydown="if(event.key==='Enter')talk()" onclick="talk();beep()">${pet(p)}</div><div class=bubble><b>${stamp(p,19)}${pick?'안녕! 我是 '+names[p]+' ♡':names[p]+' ♡'}</b><br><span id=line>${pick?friends[p].intro:msg||(mode===2?'点「'+friends[p].skill+'」，我来陪你。':friends[p].home)}</span></div></div><div class=panel>${content}</div>`}
 const topics='问候 学校与家 家人与朋友 饮食 日常生活 购物 交通 电话 天气与季节 节假日与假期'.split(' ')
 let pdfURL
 function pdf(page=1){
@@ -353,7 +354,7 @@ function sidekick(){
  return shuffle(pool)
  }
  const finish=(text)=>{
- show();box.replaceChildren();add('b',text);add('p',term+(tries?'':' · '+meaning));play(0)
+ show();sheet.classList.remove("pairing");box.replaceChildren();add('b',text);add('p',term+(tries?'':' · '+meaning));play(0)
  add('button','再练一次',sidekick)
  }
  function selectWord(prompt,field=0){
@@ -463,7 +464,7 @@ function readNew(){
  if(data.autoRead&&mode===2)speak(words[b][n][0],$('#readWord'))
 }
 function readControls(){
- return `<div class=readbar><button id=readWord onclick="speak(words[b][n][0],this,1)">▶ 听发音</button><button onclick="speak(words[b][n][0],this,.65)">慢速</button><label><input type=checkbox ${data.autoRead?'checked':''} onchange="data.autoRead=this.checked;save();if(this.checked)readNew();else stopListening()">自动读</label></div><div id=voiceHint role=status></div>`
+ return `<div class=readbar><button id=readWord onclick="speak(words[b][n][0],this,1)">▷ 整词</button><button onclick="speak(words[b][n][0],this,.65)">慢速</button><label><input type=checkbox ${data.autoRead?'checked':''} onchange="data.autoRead=this.checked;save();if(this.checked)readNew();else stopListening()">自动读</label></div><div id=voiceHint role=status></div>`
 }
 function retryFooter(){
  const next=backlog().find(k=>k!==n)
@@ -697,12 +698,66 @@ function exampleLine(text){
  return `<div class=exampleLine><button class=sentence aria-expanded=false onclick="splitLine(this)" lang=ko>${text}</button><small>点句子拆分 · 点词听读</small></div>`
 }
 
+// Use native clicks for both touch and mouse. Scrolling cancels the browser's tap.
+const tapWindow=280
+let pendingSound=null
+function cancelWordTap(){
+ if(!pendingSound)return
+ clearTimeout(pendingSound.timer)
+ pendingSound.button.classList.remove('waiting')
+ pendingSound=null
+}
+function readPart(event,button){
+ event.stopPropagation()
+ const now=performance.now()
+ const previous=pendingSound
+ const same=previous?.button===button&&now-previous.time<=tapWindow
+ cancelWordTap()
+ if(same)return speak(words[b][n][0],$('#readWord'),1)
+ // A different target confirms the previous single tap, even for repeated letters.
+ if(previous&&previous.button.isConnected) speak(previous.button.textContent,previous.button,1)
+ const playPart=()=>{
+  cancelWordTap()
+  if(button.isConnected&&mode===2&&!pop.open&&!$('#entry').open)speak(button.textContent,button,1)
+ }
+ button.classList.add('waiting')
+ pendingSound={button,time:now,timer:setTimeout(playPart,tapWindow)}
+}
+document.addEventListener('click',e=>{
+ if(!pendingSound||e.target.closest('.wordSound'))return
+ cancelWordTap()
+},true)
+function wordSounds(term){
+ return Array.from(term.normalize('NFC'),ch=>/[가-힣]/.test(ch)
+ ?`<button type=button class=wordSound aria-label="读音节 ${ch}" onclick="readPart(event,this)">${ch}</button>`:ch).join('')
+}
+function skillPanel(){
+ const friend=friends[p]
+ return `<section class=wordPartner style="--petTint:${colors[p]}">
+ <div class=hero role=button tabindex=0 aria-label="和${names[p]}互动" onclick="talk();beep()" onkeydown="if(event.key==='Enter')talk()">${pet(p)}</div>
+ <div class=wordChat><b>${names[p]} ♡</b><span id=line>${msg||'一起试试我的小绝招？'}</span></div>
+ ${friend.skill?`<button id=special aria-expanded=false aria-controls=buddyHelp onclick="skillToggle(this)">${stamp(p,16)}${friend.skill}</button>`:''}
+ </section><div id=buddyHelp hidden></div>`
+}
+function skillToggle(btn){
+ const box=$('#buddyHelp'),sheet=btn.closest('.flash')
+ const opening=box.hidden||!box.childElementCount
+ sheet.classList.remove('noPeek','pairing')
+ if(opening){
+  if(p===1&&!quiz)sheet.classList.add('pairing')
+  sidekick()
+ }else{
+  box.replaceChildren();box.hidden=true
+  stopListening()
+ }
+ btn.setAttribute('aria-expanded',String(opening))
+}
 function cards(){
  const list=words[b],v=list[n],u=v[6],known=data.done[b].includes(n)
  let controls=''
  if(!b&&!retry){
- const first=list.findIndex(w=>w[6]===u),len=list.filter(w=>w[6]===u).length
- controls=`<div class="row chapters"><select aria-label="课次" onchange="jump(this.value)">${topics.map((topic,i)=>`<option value="${list.findIndex(w=>w[6]===i*4)}" ${i===Math.floor(u/4)?'selected':''}>第 ${i+1} 课 · ${topic}</option>`).join('')}</select><select aria-label="单元" onchange="jump(this.value)">${[0,1,2,3].map(i=>{let k=u-u%4+i;return `<option value="${list.findIndex(w=>w[6]===k)}" ${k===u?'selected':''}>第 ${i+1} 单元 · 已学 ${data.done[0].filter(j=>list[j][6]===k).length}/${list.filter(w=>w[6]===k).length}</option>`}).join('')}</select><small>单元内 ${n-first+1} / ${len}</small></div>`
+
+ controls=`<div class="row chapters"><select aria-label="课次" onchange="jump(this.value)">${topics.map((topic,i)=>`<option value="${list.findIndex(w=>w[6]===i*4)}" ${i===Math.floor(u/4)?'selected':''}>${i+1} · ${topic}</option>`).join('')}</select><select aria-label="单元" onchange="jump(this.value)">${[0,1,2,3].map(i=>{let k=u-u%4+i;return `<option value="${list.findIndex(w=>w[6]===k)}" ${k===u?'selected':''}>${i+1} 单元 · ${data.done[0].filter(j=>list[j][6]===k).length}/${list.filter(w=>w[6]===k).length}</option>`}).join('')}</select></div>`
  }
  if(quiz&&!choices.length){
  choices=[n]
@@ -710,15 +765,85 @@ function cards(){
  while(choices.length<4){let k=Math.floor(Math.random()*list.length);if(!choices.some(j=>list[j][1]===list[k][1]||list[j][0]===list[k][0]))choices.push(k)}
  let k=Math.floor(Math.random()*4);[choices[k],choices[0]]=[n,choices[k]]
  }
- let shown=quiz?answer>=0:reveal
+
  let options=quiz?`<div class=answers>${choices.map(i=>`<button ${answer>=0?'disabled':''} class="${answer<0?'':i===n?'right':i===answer?'wrong':''}" onclick="choose(${i})">${answer<0?'':i===n?'✓ ':i===answer?'✗ ':''}${list[i][1]}${answer<0?'':'<span lang="ko">'+list[i][0]+'</span>'+reading(list[i][0])}</button>`).join('')}</div>`:''
- return `<div class=row><button onclick="go(0)">◀ 回小镇</button>${retry?'<button onclick="go(8)">错题本</button>':`<button onclick="quiz=!quiz;jump(n)">切换到${quiz?'单词卡':'看词选义闯关'}</button>`}<span>${num(n+1)} / ${num(list.length)}</span></div>${controls}<div class=flash><strong>${v[0]}</strong>${reading(v[0])}${readControls()}${starButton(b,n)} <button onclick="showEntry(b,n,true)">词条详情</button><button id=penStart onclick="openPen()">✎ ${data.handwriting?.[b+'-'+n]?'再写一次 · '+data.handwriting[b+'-'+n]+' 次':'手写一遍'}</button><button id=special onclick="sidekick()" style="background:${colors[p]}">${stamp(p,17)}${friends[p].skill}</button><div id=buddyHelp hidden></div>${known?'✓ 已掌握 ':''}${options}${shown?`<div>${v[1]} ${b?'':'〔'+v[2]+'〕'}</div>${b?'':`<small>${v[3]}<br>${v[4]}</small><br><button onclick="pdf(${v[5]})">原书第 ${v[5]} 页 ↗</button>`}`:quiz?'':'<button onclick="rememberSeen();reveal=true;render();play(1)">查看释义</button>'}</div>${retry?retryFooter():`<div class=row><button onclick="jump((n+${list.length}-1)%${list.length})">上一张</button><button style="background:#cef19d" onclick="mark()">${known?'移回待学':'记住了 ✓'}</button><button onclick="jump((n+1)%${list.length})">下一张</button></div>`}`
+ const shown=!quiz||answer>=0
+ const progress=b||retry?((n+1)+' / '+list.length):'单元 '+(n-list.findIndex(w=>w[6]===u)+1)+' / '+list.filter(w=>w[6]===u).length
+ return `<section class=wordPage>
+ <nav class=wordNav><button onclick="go(0)">‹ 小镇</button>
+ ${retry?'<button onclick="go(8)">错题本</button>':`<button onclick="quiz=!quiz;jump(n)">⇄ ${quiz?'单词卡':'看词选义'}</button>`}
+ <span>${progress}</span></nav>${controls}
+ <div class="flash wordFlash">
+ <div class=wordFace>
+ <strong lang=ko class=wordText>${wordSounds(v[0])}</strong>
+ ${shown?`<div class=wordMeaning>${v[1]}${b?'':` <small>〔${v[2]}〕</small>`}</div>`:''}
+ ${reading(v[0])}
+ <div class=tapGuide>单击听音节 · 双击同一字听整词</div>
+ </div>
+ ${options}
+ ${readControls()}
+ <div class=wordActions>${starButton(b,n)}<button onclick="showEntry(b,n,true)">词条详情</button>
+ <button id=penStart onclick="openPen()">✎ ${data.handwriting?.[b+'-'+n]?'再写一次 · '+data.handwriting[b+'-'+n]+' 次':'手写一遍'}</button></div>
+ ${shown&&!b?`<details class=wordMore ontoggle="if(this.open&&this.isConnected)rememberSeen()"><summary>释义补充与原书</summary><p>单字音仅供参考，连读时可能变音。请以整词跟读为主。</p>${v[3]}<br>${v[4]}<br><button onclick="pdf(${v[5]})">原书第 ${v[5]} 页 ↗</button></details>`:''}
+ ${skillPanel()}
+ </div>
+ ${retry?retryFooter():`<div class=wordPager><button onclick="jump((n+${list.length}-1)%${list.length})">‹ 上一张</button><button aria-pressed="${known}" onclick="mark()">${known?'✓ 已记住 · 移回':'记住了 ✓'}</button><button onclick="jump((n+1)%${list.length})">下一张 ›</button></div>`}
+ </section>`
+
 }
 let vowels='ㅏㅑㅓㅕㅗㅛㅜㅠㅡㅣㅐㅒㅔㅖㅘㅙㅚㅝㅞㅟㅢ',letters=[...vowels+'ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎㄲㄸㅃㅆㅉ'],roman='a ya eo yeo o yo u yu eu i ae yae e ye wa wae oe wo we wi ui g n d r m b s 静音/韵尾ng j ch k t p h kk tt pp ss jj'.split(' ')
+const vowelSounds='아야어여오요우유으이애얘에예와왜외워웨위의'
+const consonantSounds='가나다라마바사아자차카타파하까따빠싸짜'
+const consonantNames='기역 니은 디귿 리을 미음 비읍 시옷 이응 지읒 치읓 키읔 티읕 피읖 히읗 쌍기역 쌍디귿 쌍비읍 쌍시옷 쌍지읒'.split(' ')
+const letterDemo=i=>i<vowels.length?vowelSounds[i]:consonantSounds[i-vowels.length]
+let letterPlayer
+function playLetter(btn,text){
+ stopListening()
+ const hint=$('#voiceHint')
+ hint.textContent=''
+ const src=window.letterClips?.[text]
+ if(!src)return speak(text,btn)
+ if(!letterPlayer)letterPlayer=new Audio()
+ const a=letterPlayer
+ a.src=src
+ const fallback=()=>{
+  if(a.src!==src||!btn.isConnected)return
+  a.onerror=null
+  a.pause()
+  btn.classList.remove('speaking')
+  speak(text,btn)
+ }
+ a.onended=()=>btn.classList.remove('speaking')
+ a.onerror=fallback
+ btn.classList.add('speaking')
+ a.play().catch(e=>{if(e.name!=='AbortError'&&a.onerror===fallback)fallback()})
+}
+function letterInfo(){
+ const vowel=n<vowels.length,demo=letterDemo(n),c=letters[n]
+ return `<button class=bigLetter onclick="playLetter(this,'${demo}')" aria-label="听 ${c} 的示范音 ${demo}">${c}</button>
+ <div>${vowel?'元音':'辅音'} · ${roman[n]}<br>${vowel?'开头的 ㅇ 不发音':c==='ㅇ'?'开头无声，作收音读 ng':'配上元音 ㅏ 听开头的声音'}</div>
+ <div class=letterListen><button onclick="playLetter(this,'${demo}')">▷ ${vowel?'元音':'示范'} ${demo}</button>
+ ${vowel?'':`<button onclick="playLetter(this,'${consonantNames[n-vowels.length]}')">▷ 名称 ${consonantNames[n-vowels.length]}</button>`}</div>
+ <div role=status id=voiceHint></div>`
+}
+function selectLetter(i,btn){
+ n=i
+ $('.letterGrid [aria-pressed=true]').setAttribute('aria-pressed','false')
+ btn.setAttribute('aria-pressed','true')
+ $('.letterInfo').innerHTML=letterInfo()
+ playLetter(btn,letterDemo(i))
+}
+function letterPanel(){
+ const start=n<vowels.length?0:vowels.length
+ return `<div class=letterInfo aria-live=polite>${letterInfo()}</div><div class=letterGrid>${letters.slice(start,start?letters.length:vowels.length).map((c,k)=>{
+ const i=start+k
+ return `<button aria-pressed="${n===i}" aria-label="${c}，听示范 ${letterDemo(i)}" onclick="selectLetter(${i},this)">${c}</button>`
+ }).join('')}</div><small>点字母听韩语合成示范音</small>`
+}
 function study(){
 if(mode===2)return cards()
 let list=mode==1?letters:mode==2?words[b]:lessons[b],v=list[n],known=data.done[b].includes(n)
-return `<div class=row><button onclick="go(0)">◀ 回小镇</button>${mode==1?'<button onclick="n=n<21?21:0;render()">切换到'+(n<21?'辅音':'元音')+'</button>':'第 '+(b+1)+' 册 · '+titles[mode]}<span>${num(n+1)} / ${num(list.length)}</span></div>${mode>=3?courseMenu():""}<div class=flash>${mode==1?(n<21?'元音':'辅音')+'<strong>'+v+'</strong>'+roman[n]:mode==4?'<strong>'+v[0]+'</strong>'+v[1]+exampleLine(v[2])+v[3]:exampleLine(v[2])+(reveal?v[mode==2?1:3]:'<button onclick="reveal=true;render()">查看释义</button>')}${mode>=3?studyMore():""}${mode==2&&known?'　✓ 已掌握':''}</div><div class=row><button onclick="step(-1,${list.length})">上一张</button>${mode==2?'<button style="background:#cef19d" onclick="mark()">'+(known?'移回待学':'记住了 ✓')+'</button>':''}<button onclick="step(1,${list.length})">下一张</button></div>`}
+return `<div class=row><button onclick="go(0)">◀ 回小镇</button>${mode==1?'<button onclick="n=n<21?21:0;render()">切换到'+(n<21?'辅音':'元音')+'</button>':'第 '+(b+1)+' 册 · '+titles[mode]}<span>${num(n+1)} / ${num(list.length)}</span></div>${mode>=3?courseMenu():""}<div class=flash>${mode==1?letterPanel():mode==4?'<strong>'+v[0]+'</strong>'+v[1]+exampleLine(v[2])+v[3]:exampleLine(v[2])+(reveal?v[mode==2?1:3]:'<button onclick="reveal=true;render()">查看释义</button>')}${mode>=3?studyMore():""}${mode==2&&known?'　✓ 已掌握':''}</div><div class=row><button onclick="step(-1,${list.length})">上一张</button>${mode==2?'<button style="background:#cef19d" onclick="mark()">'+(known?'移回待学':'记住了 ✓')+'</button>':''}<button onclick="step(1,${list.length})">下一张</button></div>`}
 function step(d,len){n=(n+d+len)%len;if(mode==2){data.pos[b]=n;save()}msg='';reveal=false;render()}
 function mark(){rememberSeen();choices=[];answer=-1;let a=data.done[b],idx=a.indexOf(n);if(idx>=0){a.splice(idx,1);msg='多练一次，记得更牢！'}else{a.push(n);msg=friends[p].good;if(a.length==words[b].length)msg='本册单词全部掌握啦！';else{do{n=(n+1)%words[b].length}while(a.includes(n));data.pos[b]=n}}save();reveal=false;render();play(0);readNew()}
 const phases=['初级基础','日常会话技能','句子构成','语法理解','实际生活交流']
@@ -747,7 +872,7 @@ let day=progressStory.day<course.length?progressStory.day:0,cn=true,listener,sho
 function lessonButton(){
 return `<div class=hubs><button class=storyLink onclick="go(6)"><span>${pet(0)}${pet(5)}</span><b>漫画剧场<small>自由选集 · 已读 ${progressStory.done.length}/${course.length}</small></b><i>▶</i></button><button class=storyLink onclick="go(7)"><span>${pet(3)}</span><b>截图拆句<small>识别字幕 · 学词和语法</small></b><i>▶</i></button></div>`
 }
-function stopListening(){document.querySelectorAll(".speaking").forEach(x=>x.classList.remove("speaking"));if(listener){let rec=listener;listener=null;rec.abort()}if(spoken)window.speechSynthesis?.cancel()}
+function stopListening(){if(letterPlayer){letterPlayer.onerror=null;letterPlayer.pause()}document.querySelectorAll(".speaking").forEach(x=>x.classList.remove("speaking"));if(listener){let rec=listener;listener=null;rec.abort()}if(spoken)window.speechSynthesis?.cancel()}
 function openDay(i){
  stopListening();mode=5;day=progressStory.day=+i;save();render();window.scrollTo(0,0)
 }
